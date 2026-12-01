@@ -1,5 +1,6 @@
 """Page Object for the live jQuery search page (/search)."""
 
+from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
@@ -30,16 +31,27 @@ class SearchPage(BasePage):
         element.send_keys(Keys.BACK_SPACE)
         self._pause()
 
+    def _ajax_idle(self, driver):
+        """Return True when jQuery has no active in-flight AJAX requests."""
+        return driver.execute_script("return window.jQuery ? window.jQuery.active === 0 : true;")
+
     def wait_for_results(self, timeout=BasePage.DEFAULT_TIMEOUT):
-        """Wait until at least one #list li item is visible and return their texts."""
-        WebDriverWait(self.driver, timeout).until(
-            lambda d: len(d.find_elements(*self.RESULT_ITEMS)) > 0
-        )
-        return [item.text for item in self.driver.find_elements(*self.RESULT_ITEMS)]
+        """Wait until AJAX settles, at least one #list li is visible, and return texts."""
+        def _read_items(driver):
+            if not self._ajax_idle(driver):
+                return False
+            items = driver.find_elements(*self.RESULT_ITEMS)
+            return [item.text for item in items] if items else False
+
+        return WebDriverWait(
+            self.driver,
+            timeout,
+            ignored_exceptions=(StaleElementReferenceException,),
+        ).until(_read_items)
 
     def wait_for_empty_results(self, timeout=BasePage.DEFAULT_TIMEOUT):
-        """Wait until #list has no li items."""
+        """Wait until AJAX settles and #list has no li items."""
         WebDriverWait(self.driver, timeout).until(
-            lambda d: len(d.find_elements(*self.RESULT_ITEMS)) == 0
+            lambda d: self._ajax_idle(d) and len(d.find_elements(*self.RESULT_ITEMS)) == 0
         )
         return []
