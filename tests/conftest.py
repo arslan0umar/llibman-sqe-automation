@@ -70,11 +70,12 @@ def live_server(tmp_path_factory):
     base_url = f"http://127.0.0.1:{port}"
     server_script = REPO_ROOT / "tests" / "support" / "run_test_server.py"
 
+    log_file = open(tmp_dir / "server.log", "w", encoding="utf-8")
     process = subprocess.Popen(
         [sys.executable, str(server_script), str(port)],
         cwd=str(tmp_dir),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        stdout=log_file,
+        stderr=subprocess.STDOUT,
     )
     try:
         _wait_for_server(base_url, process)
@@ -86,6 +87,7 @@ def live_server(tmp_path_factory):
         except subprocess.TimeoutExpired:
             process.kill()
             process.wait(timeout=5)
+        log_file.close()
 
 
 @pytest.fixture
@@ -98,6 +100,7 @@ def slow(request):
 def driver(request):
     """Provide a fresh Chrome WebDriver per test (visible by default; --headless for CI)."""
     options = webdriver.ChromeOptions()
+    options.page_load_strategy = "eager"
     if request.config.getoption("--headless"):
         options.add_argument("--headless=new")
         options.add_argument("--window-size=1920,1080")
