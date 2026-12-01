@@ -89,3 +89,32 @@ llibman/
 | 10 | Search Page Object and UI tests: live jQuery search | Muhammad Talha (`mtalha055`) | `ui` |
 | 11 | Lend Page Objects and UI tests: lend, view in `/lended`, return, unowned book | Muhammad Talha (`mtalha055`) | `ui` |
 | 12 | Navigation & access-control UI tests, README test summary, coverage report | Muhammad Talha (`mtalha055`) | `ui`, `docs` |
+
+## Test Summary
+Total: **106 tests** (**69 unit** + **37 Selenium UI**)
+
+| Suite | Marker | File | Count |
+|-------|--------|------|------:|
+| Helpers unit tests | `unit` | `tests/unit/test_helpers.py` | 18 |
+| Auth routes unit tests | `unit` | `tests/unit/test_auth_routes.py` | 15 |
+| Book routes unit tests | `unit` | `tests/unit/test_book_routes.py` | 18 |
+| Search & lend routes unit tests | `unit` | `tests/unit/test_lend_search_routes.py` | 18 |
+| Live server + driver smoke test | `ui` | `tests/ui/test_smoke.py` | 1 |
+| Auth UI tests | `ui` | `tests/ui/test_auth_ui.py` | 7 |
+| Books UI tests | `ui` | `tests/ui/test_books_ui.py` | 6 |
+| Live jQuery search UI tests | `ui` | `tests/ui/test_search_ui.py` | 5 |
+| Lend & return UI tests | `ui` | `tests/ui/test_lend_ui.py` | 5 |
+| Navigation & access-control UI tests | `ui` | `tests/ui/test_navigation_ui.py` | 13 |
+
+## Coverage Report
+Run unit test coverage (excluding `tests/` via `.coveragerc`):
+```bash
+pytest -m unit --cov=. --cov-report=term-missing --cov-report=html
+```
+Open `htmlcov/index.html` in any browser to inspect line-by-line coverage.
+
+| Module | Statements | Missed | Coverage |
+|--------|-----------:|-------:|---------:|
+| `application.py` | 172 | 10 | 94% |
+| `helpers.py` | 18 | 0 | 100% |
+| **Total** | **190** | **10** | **95%** |
