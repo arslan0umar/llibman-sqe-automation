@@ -26,6 +26,20 @@ pytest -m ui
 pytest -m ui --headless
 ```
 
+## Live Demo
+UI tests launch a **visible, maximized Chrome window** by default so you can watch each interaction live. Unit tests (`pytest -m unit`) do not open a browser.
+
+```bash
+# Run all UI tests in a visible Chrome window
+pytest -m ui
+
+# Run all UI tests with a 1-second pause after each browser action
+pytest -m ui --slow 1
+
+# Run only authentication UI tests in slow demo mode
+pytest tests/ui/test_auth_ui.py --slow 1
+```
+
 ## Project Structure
 ```text
 llibman/
